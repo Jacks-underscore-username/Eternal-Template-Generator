@@ -291,6 +291,7 @@
     "1.26.1",
     "1.26.2",
     "1.26.3",
+    "1.26.4",
     "3D Shareware v1.34",
     "18w43b",
     "18w43c",
@@ -563,6 +564,7 @@
     "26.3-snapshot-8",
     "26.3-snapshot-9",
     "26.3-snapshot-10",
+    "26.4",
     "26.4-pre-1",
     "26.4-pre-2",
     "26.4-pre-3",
@@ -2674,6 +2676,10 @@
       "fabricVersion": "0.20.1"
     },
     {
+      "mcVersion": "26.4",
+      "fabricVersion": "0.20.1"
+    },
+    {
       "mcVersion": "26.4-pre-1",
       "fabricVersion": "0.20.1"
     },
@@ -3001,7 +3007,7 @@
     },
     {
       "mcVersion": "26.2",
-      "forgeVersion": "26.2-65.1.5"
+      "forgeVersion": "26.2-65.1.7"
     },
     {
       "mcVersion": "26.3",
@@ -3084,6 +3090,10 @@
     {
       "mcVersion": "1.26.3",
       "neoforgeVersion": "26.3.0.119"
+    },
+    {
+      "mcVersion": "1.26.4",
+      "neoforgeVersion": "26.4.0.0-beta"
     }
   ]
 }
