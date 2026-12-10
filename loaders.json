@@ -3012,6 +3012,10 @@
     {
       "mcVersion": "26.3",
       "forgeVersion": "26.3-66.1.11"
+    },
+    {
+      "mcVersion": "26.4",
+      "forgeVersion": "26.4-67.0.0"
     }
   ],
   "neoforge": [
@@ -3093,7 +3097,7 @@
     },
     {
       "mcVersion": "1.26.4",
-      "neoforgeVersion": "26.4.0.0-beta"
+      "neoforgeVersion": "26.4.0.4-beta"
     }
   ]
 }
