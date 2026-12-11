@@ -580,6 +580,7 @@
     "26.4-snapshot-8",
     "26.4-snapshot-9",
     "26.4-snapshot-10",
+    "26.4.1-rc-1",
     "26w14a"
   ],
   "fabric": [
@@ -2740,6 +2741,10 @@
       "fabricVersion": "0.20.1"
     },
     {
+      "mcVersion": "26.4.1-rc-1",
+      "fabricVersion": "0.20.1"
+    },
+    {
       "mcVersion": "26w14a",
       "fabricVersion": "0.20.1"
     }
@@ -3015,7 +3020,7 @@
     },
     {
       "mcVersion": "26.4",
-      "forgeVersion": "26.4-67.0.0"
+      "forgeVersion": "26.4-67.0.2"
     }
   ],
   "neoforge": [
@@ -3097,7 +3102,7 @@
     },
     {
       "mcVersion": "1.26.4",
-      "neoforgeVersion": "26.4.0.4-beta"
+      "neoforgeVersion": "26.4.0.16-beta"
     }
   ]
 }
