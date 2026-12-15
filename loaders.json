@@ -581,6 +581,8 @@
     "26.4-snapshot-9",
     "26.4-snapshot-10",
     "26.4.1-rc-1",
+    "26.4.1-rc-2",
+    "26.4.1-rc-3",
     "26w14a"
   ],
   "fabric": [
@@ -2745,6 +2747,14 @@
       "fabricVersion": "0.20.1"
     },
     {
+      "mcVersion": "26.4.1-rc-2",
+      "fabricVersion": "0.20.1"
+    },
+    {
+      "mcVersion": "26.4.1-rc-3",
+      "fabricVersion": "0.20.1"
+    },
+    {
       "mcVersion": "26w14a",
       "fabricVersion": "0.20.1"
     }
@@ -3008,19 +3018,19 @@
     },
     {
       "mcVersion": "26.1.2",
-      "forgeVersion": "26.1.2-64.1.5"
+      "forgeVersion": "26.1.2-64.1.7"
     },
     {
       "mcVersion": "26.2",
-      "forgeVersion": "26.2-65.1.8"
+      "forgeVersion": "26.2-65.1.9"
     },
     {
       "mcVersion": "26.3",
-      "forgeVersion": "26.3-66.1.11"
+      "forgeVersion": "26.3-66.1.12"
     },
     {
       "mcVersion": "26.4",
-      "forgeVersion": "26.4-67.0.4"
+      "forgeVersion": "26.4-67.0.5"
     }
   ],
   "neoforge": [
@@ -3102,7 +3112,7 @@
     },
     {
       "mcVersion": "1.26.4",
-      "neoforgeVersion": "26.4.0.31-beta"
+      "neoforgeVersion": "26.4.0.34-beta"
     }
   ]
 }
