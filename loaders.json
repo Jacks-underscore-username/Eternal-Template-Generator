@@ -292,7 +292,6 @@
     "1.26.2",
     "1.26.3",
     "1.26.4",
-    "3D Shareware v1.34",
     "18w43b",
     "18w43c",
     "18w44a",
@@ -1590,10 +1589,6 @@
     },
     {
       "mcVersion": "1.21.11-rc3_unobfuscated",
-      "fabricVersion": "0.20.1"
-    },
-    {
-      "mcVersion": "3D Shareware v1.34",
       "fabricVersion": "0.20.1"
     },
     {
@@ -3126,7 +3121,7 @@
     },
     {
       "mcVersion": "1.26.4",
-      "neoforgeVersion": "26.4.1.5-beta"
+      "neoforgeVersion": "26.4.1.7-beta"
     }
   ]
 }
