@@ -1,9 +1,82 @@
+import com.author.example_mod.eternal.instanceData.ClassAnalyzer
+import com.author.example_mod.eternal.storageFormats.Jsonb
+import com.author.example_mod.eternal.N2Wrapper
+import com.author.example_mod.eternal.ReflectionDataVerifier
+import org.gradle.api.tasks.Copy
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.JavaExec
+import org.gradle.kotlin.dsl.annotationProcessor
+import org.gradle.kotlin.dsl.base
+import org.gradle.kotlin.dsl.build
+import org.gradle.kotlin.dsl.clean
+import org.gradle.kotlin.dsl.compileOnly
+import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.extra
+import org.gradle.kotlin.dsl.get
+import org.gradle.kotlin.dsl.implementation
+import org.gradle.kotlin.dsl.include
+import org.gradle.kotlin.dsl.invoke
+import org.gradle.kotlin.dsl.java
+import org.gradle.kotlin.dsl.`java-library`
+import org.gradle.kotlin.dsl.kotlin
+import org.gradle.kotlin.dsl.loom
+import org.gradle.kotlin.dsl.main
+import org.gradle.kotlin.dsl.mappings
+import org.gradle.kotlin.dsl.maven
+import org.gradle.kotlin.dsl.`maven-publish`
+import org.gradle.kotlin.dsl.minecraft
+import org.gradle.kotlin.dsl.modApi
+import org.gradle.kotlin.dsl.modImplementation
+import org.gradle.kotlin.dsl.processResources
+import org.gradle.kotlin.dsl.register
+import org.gradle.kotlin.dsl.replace
+import org.gradle.kotlin.dsl.repositories
+import org.gradle.kotlin.dsl.sourceSets
+import org.gradle.kotlin.dsl.stonecutter
+import org.gradle.kotlin.dsl.version
+import org.gradle.kotlin.dsl.vineflowerDecompilerClasspath
 import java.io.ByteArrayOutputStream
+import java.io.FileInputStream
+import java.io.InputStream
+import java.net.URI
+import java.nio.file.FileSystems
+import java.nio.file.Files
 import java.util.*
 import java.util.Optional
 import java.util.function.BiConsumer
 import java.util.function.Consumer
-import java.util.function.Predicate
+import java.util.jar.JarFile
+import kotlin.collections.ArrayList
+import kotlin.collections.Collection
+import kotlin.collections.List
+import kotlin.collections.arrayListOf
+import kotlin.collections.filter
+import kotlin.collections.forEach
+import kotlin.collections.iterator
+import kotlin.collections.joinToString
+import kotlin.collections.listOf
+import kotlin.collections.map
+import kotlin.collections.mapOf
+import kotlin.collections.reversed
+import kotlin.collections.set
+import kotlin.collections.sorted
+import kotlin.collections.withIndex
+import kotlin.sequences.filter
+import kotlin.sequences.forEach
+import kotlin.text.contains
+import kotlin.text.endsWith
+import kotlin.text.indexOf
+import kotlin.text.isEmpty
+import kotlin.text.isNotEmpty
+import kotlin.text.lastIndexOf
+import kotlin.text.lowercase
+import kotlin.text.removeSuffix
+import kotlin.text.replace
+import kotlin.text.split
+import kotlin.text.startsWith
+import kotlin.text.substring
+import kotlin.text.toBoolean
+import kotlin.text.toRegex
 
 plugins {
     `java-library`
@@ -19,6 +92,7 @@ repositories {
     maven("https://maven.neoforged.net/releases/")
     maven("https://maven.architectury.dev/")
     maven("https://modmaven.dev/")
+    maven("https://maven.fabricmc.net")
     maven("https://panel.ryuutech.com/nexus/repository/maven-releases/")
     // $start mavens
     // $end mavens
@@ -503,7 +577,7 @@ dependencies.forEachAfter { mid, ver ->
 }
 apis.forEach { src ->
     src.modInfo.modid?.let {
-        stonecutter.constants.put(it, src.mavenLocation.isPresent())
+        stonecutter.constants.put(it, src.mavenLocation.isPresent)
         src.versionRange.ifPresent { ver ->
             stonecutter.dependencies[it] = ver.min
         }
@@ -634,7 +708,7 @@ dependencies {
     }
 
     apis.forEach { src ->
-        if (src.mavenLocation.isPresent()) {
+        if (src.mavenLocation.isPresent) {
             if (src.type == DepType.API || src.type == DepType.API_OPTIONAL) {
                 modApi(src.mavenLocation.get())
             }
@@ -653,7 +727,7 @@ dependencies {
 
     vineflowerDecompilerClasspath("org.vineflower:vineflower:1.10.1")
 
-        annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.0")?.let { compileOnly(it) }
+    annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.0")?.let { compileOnly(it) }
     if (env.isFabric)
         include("io.github.llamalad7:mixinextras-fabric:0.5.0")?.let { implementation(it) }
     else if (env.isNeo)
@@ -804,8 +878,206 @@ val checkReflectionTask = tasks.register<JavaExec>("checkReflection ${stonecutte
     }
 
     doLast {
-        val capturedOutput = outputStream.toString()
+        val capturedOutput = outputStream.toString().split("\n")
+            .filter { line -> !line.contains("Advanced terminal features are not available in this environment") }
+            .joinToString("\n")
         this.extra.set("output", capturedOutput)
+    }
+}
+
+fun scan(): HashMap<Jsonb.Value, Jsonb.Value> {
+    val nestedTree = mutableMapOf<String, Any>()
+    var classCount = 0
+
+    fun insertClass(className: String, inputStream: InputStream) {
+        val metadata = ClassAnalyzer.analyzeClass(inputStream)
+        val jsonValue: Jsonb.Value = metadata.toJson()
+        classCount++
+
+        val parts = className.split(".")
+        var currentLevel = nestedTree
+
+        for (i in 0 until parts.size) {
+            val part = parts[i]
+            if (i == parts.size - 1) {
+                currentLevel[part] = jsonValue
+            } else {
+                @Suppress("UNCHECKED_CAST")
+                val nextLevel = currentLevel.getOrPut(part) {
+                    mutableMapOf<String, Any>()
+                } as MutableMap<String, Any>
+                currentLevel = nextLevel
+            }
+        }
+    }
+
+    sourceSets.forEach { sourceSet ->
+        println("Analyzing sourceSet: ${sourceSet.name}")
+
+        sourceSet.compileClasspath.files.forEach { file ->
+            if (!file.exists()) return@forEach
+
+            if (file.extension.equals("jar", ignoreCase = true)) {
+                JarFile(file).use { jar ->
+                    jar.entries().iterator().forEach { entry ->
+                        if (entry.name.endsWith(".class")) {
+                            insertClass(
+                                entry.name.replace(File.separator, ".").removeSuffix(".class"), jar.getInputStream(entry)
+                            )
+                        }
+                    }
+                }
+            } else if (file.isDirectory) {
+                file.walk()
+                    .filter { it.isFile && it.extension == "class" }
+                    .forEach { classFile ->
+                        val className = classFile.relativeTo(file).path
+                            .replace(File.separator, ".")
+                            .removeSuffix(".class")
+                        classFile.inputStream().use { insertClass(className, it) }
+                    }
+            } else if (file.path.startsWith("jrt:")) {
+                val jrtFs = FileSystems.newFileSystem(URI.create("jrt:/"), emptyMap<String, Any>())
+                jrtFs.use { fs ->
+                    val modulesDir = fs.getPath("/modules")
+                    Files.walk(modulesDir).forEach { path ->
+                        if (path.toString().endsWith(".class")) {
+                            val className = path.toString()
+                                .removePrefix("/modules/")
+                                .replace(File.separator, ".")
+                                .removeSuffix(".class")
+                            Files.newInputStream(path).use { insertClass(className, it) }
+                        }
+                    }
+                }
+            } else {
+                println("Unsupported classpath entry: ${file.absolutePath}")
+            }
+        }
+    }
+
+    println("JSONifying results ($classCount classes scanned)")
+
+    fun wrapInJObject(nestedMap: MutableMap<String, Any>): Jsonb.JObject {
+        val jValueMap = HashMap<Jsonb.Value, Jsonb.Value>(nestedMap.size)
+        val iter = nestedMap.iterator()
+        while (iter.hasNext()) {
+            val (key, value) = iter.next()
+            iter.remove()
+            val jKey = Jsonb.JString(key)
+            val jValue = if (value is MutableMap<*, *>) {
+                @Suppress("UNCHECKED_CAST")
+                wrapInJObject(value as MutableMap<String, Any>)
+            } else {
+                value as Jsonb.Value
+            }
+            jValueMap[jKey] = jValue
+        }
+        return Jsonb.JObject(jValueMap)
+    }
+
+    val processedMap = wrapInJObject(nestedTree)
+    val realResult = HashMap<Jsonb.Value, Jsonb.Value>()
+    realResult.put(Jsonb.JString(stonecutter.current.project), processedMap)
+    return realResult
+}
+
+
+val sortedStonecutterVersions = stonecutter.versions.map { version -> version.project }.sorted()
+tasks.register(
+    "buildReflectionScan ${stonecutter.current.project} (${
+        sortedStonecutterVersions.reversed().indexOf(stonecutter.current.project) + 1
+    }-${sortedStonecutterVersions.size})"
+) {
+    group = "eternal-impl"
+    doLast {
+        val scanStart = System.currentTimeMillis()
+        val realResult = scan()
+        val jObject = Jsonb.JObject(realResult)
+        val scanEnd = System.currentTimeMillis()
+        println("Scan took ${scanEnd - scanStart}ms")
+
+        println("Counting schemas...")
+        val countStart = System.currentTimeMillis()
+        N2Wrapper.getInstance().scan(jObject)
+        val countEnd = System.currentTimeMillis()
+        println("Schema count took ${countEnd - countStart}ms")
+
+        @Suppress("ExplicitGarbageCollectionCall")
+        System.gc()
+    }
+}
+
+tasks.register(
+    "buildReflectionEncode ${stonecutter.current.project} (${
+        sortedStonecutterVersions.reversed().indexOf(stonecutter.current.project) + 1
+    }-${sortedStonecutterVersions.size})"
+) {
+    group = "eternal-impl"
+    doLast {
+        println("Re-scanning classpath...")
+        val scanStart = System.currentTimeMillis()
+        val realResult = scan()
+        val jObject = Jsonb.JObject(realResult)
+        val scanEnd = System.currentTimeMillis()
+        println("Re-scan took ${scanEnd - scanStart}ms")
+
+        println("Encoding...")
+        val encodeStart = System.currentTimeMillis()
+        N2Wrapper.getInstance().encode(jObject, true)
+        val encodeEnd = System.currentTimeMillis()
+        println("Encode took ${encodeEnd - encodeStart}ms")
+
+        println("Flushing encoder")
+        N2Wrapper.getInstance().flush()
+        val flushEnd = System.currentTimeMillis()
+        println("Flush took ${flushEnd - encodeEnd}ms")
+
+        @Suppress("ExplicitGarbageCollectionCall")
+        System.gc()
+    }
+}
+
+tasks.register(
+    "verifyReflection ${stonecutter.current.project} (${
+        sortedStonecutterVersions.reversed().indexOf(stonecutter.current.project) + 1
+    }-${sortedStonecutterVersions.size})"
+) {
+    group = "eternal-impl"
+    doLast {
+        val n2File = File(project.rootDir, "reflectionData.${N2Wrapper.getExtension()}")
+        if (!n2File.exists()) {
+            throw GradleException("reflectionData.n2 not found at ${n2File.absolutePath} — run buildReflection first")
+        }
+        val wrapper = N2Wrapper(n2File.toPath())
+        val version = stonecutter.current.project
+
+        println("Scanning classpath for $version...")
+        val scanStart = System.currentTimeMillis()
+        val realResult = scan()
+        val scanEnd = System.currentTimeMillis()
+        println("Scan took ${scanEnd - scanStart}ms")
+
+        // realResult is {version: tree}, extract just the tree
+        val scannedTree = realResult.values.first() as Jsonb.JObject
+
+        println("Verifying $version against N2 data...")
+        val verifyStart = System.currentTimeMillis()
+        val result = ReflectionDataVerifier.verify(wrapper, version, scannedTree)
+        val verifyEnd = System.currentTimeMillis()
+        println("Verification took ${verifyEnd - verifyStart}ms")
+
+        println("\n=== Verification Result for $version ===")
+        println(result.details(50))
+
+        extra.set("ok", result.isOk)
+        extra.set("summary", result.summary())
+
+        if (!result.isOk) {
+            println("VERIFICATION FAILED for $version")
+        } else {
+            println("VERIFICATION PASSED for $version")
+        }
     }
 }
 

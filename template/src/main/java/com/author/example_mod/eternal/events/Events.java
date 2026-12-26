@@ -1,6 +1,4 @@
-package com.author.example_mod.eternal;
-
-import com.author.example_mod.eternal.events.CommandRegistration;
+package com.author.example_mod.eternal.events;
 
 public class Events {
     public interface NormalizedEvent<T> {
