@@ -373,7 +373,7 @@ import { asStr, asUniqueStr, javaDependencySources, loaders } from './types.d.js
   modNameElement.value = 'Demo Mod'
   modIdElement.value = 'demo_mod'
   modAuthorElement.value = 'Me'
-  modLicenseElement.value = 'MITE'
+  modLicenseElement.value = 'MIT'
   modDescriptionElement.value = 'Really just a demo mod'
   addManualDependency(asUniqueStr('nfn13YXA', 'MId'), true, asUniqueStr('IMPL', 'JavaDepType'))
 

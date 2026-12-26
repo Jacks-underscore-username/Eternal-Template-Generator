@@ -1,5 +1,5 @@
 /**
- * @import { Mc, Loader, MId, Mapper, Yarn, MavenSource, DependencySource, DependencySources, GenericDependencyVersion, UniqueString, DependencyInfo, DependencyResolver, ModrinthProject, ModrinthError, ModrinthProjectVersion, VersionConstraints, ExtraFiles } from './types.d.js'
+ * @import { Mc, Loader, MId, Mapper, Yarn, MavenSource, DependencySource, DependencySources, GenericDependencyVersion, UniqueString, DependencyInfo, DependencyResolver, ModrinthProject, ModrinthError, ModrinthProjectVersion, VersionConstraints, ExtraFiles } from './types.d'
  */
 
 import * as FabricNetApi from './libs/fabric.net/Api.js'
@@ -29,7 +29,11 @@ export const {
 const rawYarnPatches = await (await fetch('./yarn-patches.json')).json()
 export const yarnPatches = VersionMap.fromEntries(
   Object.entries(rawYarnPatches).flatMap(([loader, entry]) =>
-    Object.entries(entry).flatMap(([mc, patch]) => ({ loader, mc, value: patch }))
+    Object.entries(entry).flatMap(([mc, patch]) => ({
+      loader,
+      mc,
+      value: patch
+    }))
   )
 )
 
@@ -97,7 +101,7 @@ const isRelease = version => ' -_abcdefghijklmnopqrstuvwxyz'.split('').every(cha
 const isSnapshot = version => /^[0-9]+w/.test(version)
 
 /**
- * Returns truthy if a is more then b
+ * Returns truthy if a is more than b
  * @param {string} a
  * @param {string} b
  * @returns {number}
@@ -154,7 +158,8 @@ export const getParchmentVersions = () => parchmentVersions
 const fabricApiVersions = new Promise(async resolve => {
   /** @type {{ version: Mc, stable: boolean }[]} */
   const mcVersions = await FabricNetApi.getGameVersions()
-  const queue = mcVersions.map(entry => entry.version)
+  const filteredVersions = mcVersions.filter(entry => entry.version !== '3D Shareware v1.34')
+  const queue = filteredVersions.map(entry => entry.version)
   /** @type {{ [mc: Mc]: string }} */
   const results = {}
   let threadCount = 0
@@ -162,13 +167,12 @@ const fabricApiVersions = new Promise(async resolve => {
     threadCount++
     const mc = queue.pop()
     if (mc === undefined) return
-    // @ts-expect-error
     results[mc] = await FabricNetApi.getApiVersionForMinecraft(mc)
     threadCount--
     if (queue.length) tickQueue()
     else resolve(results)
   }
-  for (let i = 0; i < 1; i++) tickQueue()
+  tickQueue()
 })
 
 /** @type {{[key in keyof DependencySources]: DependencyResolver<UniqueString<key, 'DependencySource'>>}} */
@@ -338,7 +342,10 @@ export const getDependencyVersions = async (mcVersions, loaders, statusSubscribe
       ...dependency,
       versions: dependency.versions.map(version => ({
         ...version,
-        value: { version: version.value.versionNumber, maven: version.value.versionMaven }
+        value: {
+          version: version.value.versionNumber,
+          maven: version.value.versionMaven
+        }
       }))
     }))
     .reverse()
@@ -464,10 +471,8 @@ const packFormats = cache('packFormats', async () => {
     )
     const wrapper = document.createElement('div')
     wrapper.innerHTML = raw
-    const table = wrapper.querySelector(
-      '#mw-content-text > div.mw-content-ltr.mw-parser-output > table:nth-child(11) > tbody'
-    )
-    if (table === null) throw new Error('Missing table')
+    const table = wrapper.querySelector('.pack-format-column')?.parentNode
+    if (table === null || table === undefined) throw new Error('Missing table')
     /** @type {Object<string, string>} */
     const result = {}
     for (const row of /** @type {HTMLTableRowElement[]} */ (Array.from(table.children).slice(1))) {
@@ -489,12 +494,11 @@ const packFormats = cache('packFormats', async () => {
     }
     return result
   } catch (err) {
-    console.error(err)
     console.error(
       'Failed to parse https://minecraft.wiki/w/Pack_format, this means you will have to manually fill the formats in the resulting template.'
     )
+    throw err
   }
-  return {}
 })
 
 export const getPackFormats = () => packFormats
