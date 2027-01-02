@@ -3109,19 +3109,19 @@
     },
     {
       "mcVersion": "1.26.1",
-      "neoforgeVersion": "26.1.2.130"
+      "neoforgeVersion": "26.1.2.132"
     },
     {
       "mcVersion": "1.26.2",
-      "neoforgeVersion": "26.2.0.95"
+      "neoforgeVersion": "26.2.0.96"
     },
     {
       "mcVersion": "1.26.3",
-      "neoforgeVersion": "26.3.0.119"
+      "neoforgeVersion": "26.3.0.122"
     },
     {
       "mcVersion": "1.26.4",
-      "neoforgeVersion": "26.4.1.9-beta"
+      "neoforgeVersion": "26.4.1.13-beta"
     }
   ]
 }
